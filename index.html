@@ -1,41 +1,74 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Construction Quiz</title>
-  <style>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Full Paper Quiz - Science and Building Technology</title>
+<style>
     body {
       font-family: Arial, sans-serif;
       background: #f4f7fb;
       margin: 0;
-      padding: 0;
+      padding: 20px;
     }
-
+ 
     .container {
-      max-width: 800px;
-      margin: 40px auto;
+      max-width: 950px;
+      margin: 0 auto;
       background: white;
-      padding: 30px;
-      border-radius: 14px;
+      padding: 28px;
+      border-radius: 16px;
       box-shadow: 0 8px 20px rgba(0,0,0,0.08);
     }
-
+ 
     h1 {
       text-align: center;
       color: #1f3b73;
+      margin-bottom: 8px;
     }
-
-    .question-box {
-      margin-top: 25px;
+ 
+    .sub {
+      text-align: center;
+      color: #666;
+      margin-bottom: 20px;
     }
-
+ 
+    .meta {
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 18px;
+      font-size: 0.95rem;
+      color: #444;
+    }
+ 
+    .tag {
+      display: inline-block;
+      background: #edf2ff;
+      color: #1f3b73;
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      margin-bottom: 14px;
+    }
+ 
     .question {
-      font-size: 1.2rem;
-      margin-bottom: 15px;
+      font-size: 1.15rem;
       font-weight: bold;
+      margin-bottom: 14px;
+      line-height: 1.45;
     }
-
+ 
+    .context {
+      background: #f8f9fc;
+      padding: 14px;
+      border-radius: 10px;
+      margin-bottom: 15px;
+      line-height: 1.5;
+      color: #333;
+    }
+ 
     .option {
       display: block;
       background: #eef3ff;
@@ -45,30 +78,47 @@
       border-radius: 10px;
       cursor: pointer;
       transition: 0.2s;
+      line-height: 1.45;
     }
-
+ 
     .option:hover {
       background: #dfeaff;
     }
-
+ 
     .option.correct {
       background: #d4edda;
       border-color: #28a745;
     }
-
+ 
     .option.wrong {
       background: #f8d7da;
       border-color: #dc3545;
     }
-
-    .option.disabled {
-      cursor: not-allowed;
-      opacity: 0.95;
+ 
+    textarea, input[type="text"], input[type="number"] {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 12px;
+      border: 1px solid #cfd7e6;
+      border-radius: 10px;
+      font-size: 1rem;
+      margin-top: 8px;
     }
-
+ 
+    textarea {
+      min-height: 120px;
+      resize: vertical;
+    }
+ 
+    .btn-row {
+      margin-top: 18px;
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+ 
     button {
-      margin-top: 20px;
-      padding: 12px 20px;
+      padding: 12px 18px;
       border: none;
       background: #1f3b73;
       color: white;
@@ -76,304 +126,722 @@
       border-radius: 8px;
       cursor: pointer;
     }
-
+ 
     button:hover {
       background: #16305d;
     }
-
-    .result {
-      margin-top: 25px;
-      font-size: 1.2rem;
-      font-weight: bold;
-      text-align: center;
+ 
+    button.secondary {
+      background: #6c757d;
     }
-
+ 
+    button.secondary:hover {
+      background: #555d65;
+    }
+ 
+    .feedback {
+      margin-top: 18px;
+      padding: 16px;
+      border-radius: 12px;
+      line-height: 1.6;
+      display: none;
+      white-space: pre-wrap;
+    }
+ 
+    .feedback.correct {
+      background: #f1fbf4;
+      border-left: 5px solid #28a745;
+    }
+ 
+    .feedback.wrong {
+      background: #fff4f4;
+      border-left: 5px solid #dc3545;
+    }
+ 
+    .feedback.info {
+      background: #f7f8fc;
+      border-left: 5px solid #1f3b73;
+    }
+ 
     .hidden {
       display: none;
     }
-
-    .progress {
-      margin-top: 10px;
-      color: #666;
-      font-size: 0.95rem;
-      text-align: center;
-    }
-
-    .feedback {
+ 
+    .result {
       margin-top: 20px;
-      padding: 16px;
-      border-radius: 10px;
-      line-height: 1.5;
-      background: #f8f9fc;
-      border-left: 5px solid #1f3b73;
+      line-height: 1.7;
     }
-
-    .feedback.correct-text {
-      border-left-color: #28a745;
-      background: #f1fbf4;
+ 
+    .small {
+      color: #666;
+      font-size: 0.92rem;
     }
-
-    .feedback.wrong-text {
-      border-left-color: #dc3545;
-      background: #fff4f4;
+ 
+    .checklist {
+      margin-top: 10px;
+      padding-left: 18px;
+      line-height: 1.6;
     }
-
-    .feedback strong {
-      display: block;
-      margin-bottom: 8px;
-    }
-  </style>
+</style>
 </head>
 <body>
-  <div class="container">
-    <h1>Construction Quiz</h1>
-    <div class="progress" id="progress"></div>
-
-    <div class="question-box" id="questionBox">
-      <div class="question" id="question"></div>
-      <div id="options"></div>
-      <div id="feedback" class="feedback hidden"></div>
-      <button id="nextBtn" class="hidden">Next Question</button>
-    </div>
-
-    <div class="result hidden" id="result"></div>
-  </div>
-
+<div class="container">
+<h1>Science and Building Technology</h1>
+<div class="sub">Full paper practice quiz</div>
+ 
+    <div id="quizBox">
+<div class="meta">
+<div id="progress"></div>
+<div id="marks"></div>
+</div>
+ 
+      <div class="tag" id="qTag"></div>
+<div class="context hidden" id="context"></div>
+<div class="question" id="question"></div>
+<div id="answerArea"></div>
+ 
+      <div class="btn-row">
+<button id="checkBtn">Check Answer</button>
+<button id="nextBtn" class="hidden">Next</button>
+</div>
+ 
+      <div id="feedback" class="feedback"></div>
+</div>
+ 
+    <div id="result" class="result hidden"></div>
+</div>
+ 
   <script>
     const quizData = [
       {
-        question: "Which of these is important to include in a risk assessment?",
-        options: [
-          "Favourite tool brand",
-          "Person(s) at risk",
-          "Weather forecast for next year",
-          "Company logo colour"
+        id: "1(a)",
+        marks: 2,
+        type: "text",
+        tag: "Question 1(a)",
+        question: "State two other pieces of information to include in a risk assessment.",
+        acceptableKeywords: [
+          ["person", "at risk"],
+          ["control", "measure"],
+          ["risk", "rating"],
+          ["severity"],
+          ["likelihood"],
+          ["date"],
+          ["review"],
+          ["responsible"],
+          ["assessor"]
         ],
-        answer: "Person(s) at risk",
-        correctExplanation: "A risk assessment must identify who could be harmed and how, so that safety measures can be put in place.",
-        wrongExplanations: {
-          "Favourite tool brand": "Tool brand preference is not a safety control and does not help identify hazards or people at risk.",
-          "Weather forecast for next year": "A long-term forecast is not a key part of a standard site risk assessment for immediate hazards.",
-          "Company logo colour": "Branding has nothing to do with hazard identification or managing risk."
-        }
+        modelAnswer:
+`Any two of:
+- person(s) at risk
+- control measures
+- risk rating
+- severity
+- likelihood
+- review/action date
+- person responsible
+- risk assessor name`,
+        explanation:
+`A risk assessment needs more than just the hazard itself. It should show who may be harmed, how serious the risk is, and what controls will be used.`
       },
       {
-        question: "A transformer with 230V input and 12V output is mainly used to:",
-        options: [
-          "Increase voltage",
-          "Store electricity",
-          "Step down voltage",
-          "Measure resistance"
+        id: "1(b)",
+        marks: 2,
+        type: "text",
+        tag: "Question 1(b)",
+        question: "State two types of information that will need to be referred to when installing the step-down transformers.",
+        acceptableKeywords: [
+          ["material", "spec"],
+          ["component", "list"],
+          ["voltage"],
+          ["current"],
+          ["power"],
+          ["manufacturer"],
+          ["wiring", "diagram"],
+          ["wiring", "regulations"],
+          ["regulatory"],
+          ["risk", "assessment"],
+          ["method", "statement"],
+          ["layout"],
+          ["building", "plan"]
         ],
-        answer: "Step down voltage",
-        correctExplanation: "The voltage is reduced from 230V to 12V, so the transformer is stepping the voltage down.",
-        wrongExplanations: {
-          "Increase voltage": "This is wrong because the output is lower than the input, not higher.",
-          "Store electricity": "Transformers transfer electrical energy between circuits, but they do not store it.",
-          "Measure resistance": "Resistance is measured using test equipment such as a multimeter, not a transformer."
-        }
+        modelAnswer:
+`Any two of:
+- material specifications
+- system component list
+- operational data such as voltage/current/power
+- manufacturer’s specifications
+- installation/wiring diagram
+- wiring regulations
+- regulatory control documents
+- risk assessment
+- method statement
+- layout/building plan`,
+        explanation:
+`The installer needs technical, regulatory and site-specific information so the transformer is installed safely and correctly.`
       },
       {
-        question: "Why is reinforced concrete suitable for a raft foundation?",
-        options: [
-          "It is always lightweight",
-          "It has good compressive strength",
-          "It can float on water",
-          "It needs no curing time"
-        ],
-        answer: "It has good compressive strength",
-        correctExplanation: "Concrete is strong in compression, which makes it useful for spreading building loads across the ground in raft foundations.",
-        wrongExplanations: {
-          "It is always lightweight": "Concrete is actually heavy, so this is not a valid reason.",
-          "It can float on water": "Concrete foundations are not chosen because they float.",
-          "It needs no curing time": "Concrete does need curing time to reach its intended strength."
-        }
+        id: "1(c)",
+        marks: 4,
+        type: "number",
+        tag: "Question 1(c)",
+        context: "Input voltage = 230 V, output voltage = 12 V, secondary coil = 45 turns.",
+        question: "Calculate the number of turns on the primary coil. Give your answer to 3 significant figures.",
+        correctNumber: 863,
+        tolerance: 1,
+        modelAnswer:
+`Use V1 / V2 = N1 / N2
+ 
+N1 = N2 × V1 / V2
+N1 = 45 × 230 / 12
+N1 = 862.5
+To 3 significant figures = 863 turns`,
+        explanation:
+`Because the primary voltage is much larger than the secondary voltage, the primary coil must have many more turns.`
+      },
+ 
+      {
+        id: "2(a)",
+        marks: 4,
+        type: "essay",
+        tag: "Question 2(a)",
+        context: "A storage warehouse has a structural steel frame and an in-situ reinforced concrete raft foundation. Delivery lorries and forklift trucks will drive into the warehouse.",
+        question: "Explain two reasons why reinforced concrete is suitable for the in-situ raft foundation.",
+        modelAnswer:
+`Good points could include:
+- high compressive strength, so vehicle loads and stored materials will not easily damage the slab
+- reinforcement gives tensile strength
+- can accommodate uneven ground
+- allows a continuous foundation with no weak joints
+- foundation and floor can be completed in one phase
+- fire resistance
+- durability against moisture/chemicals/sulphates`,
+        explanation:
+`This is an explain question, so you need a reason plus why that reason matters in this warehouse context.`
       },
       {
-        question: "One disadvantage of solar photovoltaic cells is that:",
-        options: [
-          "They only work when there is daylight",
-          "They create unlimited energy",
-          "They remove insulation",
-          "They produce AC directly without equipment"
-        ],
-        answer: "They only work when there is daylight",
-        correctExplanation: "Solar PV cells rely on sunlight, so their output drops at night and in low-light conditions.",
-        wrongExplanations: {
-          "They create unlimited energy": "Solar PV does not create unlimited energy; output depends on sunlight and system size.",
-          "They remove insulation": "PV cells do not remove insulation from a building.",
-          "They produce AC directly without equipment": "PV panels produce DC electricity, which usually needs an inverter to convert it to AC."
-        }
+        id: "2(b)",
+        marks: 2,
+        type: "essay",
+        tag: "Question 2(b)",
+        question: "Explain one way that the local climate could affect the overall design of the warehouse.",
+        modelAnswer:
+`Good points could include:
+- precipitation affects roof pitch, gutters, downpipes and possibly foundation design
+- maximum/minimum temperature affects choice of external materials
+- prevailing wind direction affects orientation and door positions
+- wind speed affects roof design`,
+        explanation:
+`You only need one climate factor, but you must link it to a design consequence.`
       },
       {
-        question: "Which item is suitable for work at height when installing roof photovoltaics?",
-        options: [
-          "Safety goggles only",
-          "High-visibility vest only",
-          "Mobile elevated work platform (MEWP)",
-          "Dust sheet"
-        ],
-        answer: "Mobile elevated work platform (MEWP)",
-        correctExplanation: "A MEWP provides safe access for working at height and is commonly used for installation tasks above ground level.",
-        wrongExplanations: {
-          "Safety goggles only": "Goggles protect the eyes, but they do not provide access or fall protection for height work.",
-          "High-visibility vest only": "A high-vis vest improves visibility but does not make height work safe on its own.",
-          "Dust sheet": "A dust sheet is for covering surfaces, not for safe access equipment."
-        }
+        id: "2(c)",
+        marks: 3,
+        type: "essay",
+        tag: "Question 2(c)",
+        question: "Explain one disadvantage of solar photovoltaic cells.",
+        modelAnswer:
+`Good answers could include:
+- they only work when there is daylight, so generation drops at night or in shade
+- they can be damaged/dirty and lose efficiency
+- they produce DC, so an inverter is needed for AC supply
+- they can be expensive to buy/install and take time to repay`,
+        explanation:
+`For 3 marks, make the point, explain it, then extend it.`
       },
       {
-        question: "A common way to investigate ground conditions for a bridge site is:",
-        options: [
-          "Guessing from the road",
-          "Painting a test wall",
-          "Boreholes or trial pits",
-          "Checking only the weather"
-        ],
-        answer: "Boreholes or trial pits",
-        correctExplanation: "Boreholes and trial pits are standard site investigation methods used to assess soil and ground conditions.",
-        wrongExplanations: {
-          "Guessing from the road": "Ground conditions must be tested properly, not guessed.",
-          "Painting a test wall": "This does not provide any information about the soil or subsurface conditions.",
-          "Checking only the weather": "Weather can affect work, but it does not replace a ground investigation."
-        }
+        id: "2(d)",
+        marks: 2,
+        type: "essay",
+        tag: "Question 2(d)",
+        question: "Describe one type of equipment that should be used when installing photovoltaic cells on the roof of the warehouse.",
+        modelAnswer:
+`Good answers could include:
+- fixed or mobile scaffolding
+- MEWP / cherry picker / scissor lift
+- fall-arrest PPE such as harness, lanyard, lifeline, fall arrest block
+ 
+Do not just say general PPE like hard hat or high-vis.`,
+        explanation:
+`The equipment must be specific to safe work at height.`
+      },
+ 
+      {
+        id: "3(a)",
+        marks: 3,
+        type: "essay",
+        tag: "Question 3(a)",
+        context: "A consultancy is designing a bridge across a valley.",
+        question: "Explain one way that ground conditions on the site of the proposed bridge can be investigated.",
+        modelAnswer:
+`Good answers could include:
+- boreholes / soil cores / trial pits with lab testing
+- desktop study using maps and records
+- walkover survey / drone survey
+- ground penetrating radar`,
+        explanation:
+`You need to name a method, explain what it does, and what information it gives.`
       },
       {
-        question: "One benefit of CAD modelling software is that it:",
-        options: [
-          "Makes all bridges identical",
-          "Allows efficient design changes",
-          "Removes the need for engineers",
-          "Stops all construction risks"
-        ],
-        answer: "Allows efficient design changes",
-        correctExplanation: "CAD software makes it quicker and easier to edit, test and refine designs.",
-        wrongExplanations: {
-          "Makes all bridges identical": "CAD can be used for many different designs, not identical ones.",
-          "Removes the need for engineers": "Engineers are still needed to design, analyse and approve projects.",
-          "Stops all construction risks": "CAD can reduce errors, but it cannot remove every construction risk."
-        }
+        id: "3(b)",
+        marks: 4,
+        type: "essay",
+        tag: "Question 3(b)",
+        question: "Explain two benefits of using CAD modelling software when designing the bridge.",
+        modelAnswer:
+`Good points could include:
+- model load behaviour
+- check material performance
+- produce rendered visualisations
+- make design changes efficiently
+- use with BIM to share information and detect clashes
+- use standard detail libraries`,
+        explanation:
+`This needs two separate benefits, each explained.`
       },
       {
-        question: "A key benefit of cloud computing in construction projects is:",
-        options: [
-          "Files can only be accessed in one office",
-          "It prevents all delays",
-          "Real-time information sharing",
-          "It replaces drawings completely"
-        ],
-        answer: "Real-time information sharing",
-        correctExplanation: "Cloud systems let teams access and update information quickly from different locations.",
-        wrongExplanations: {
-          "Files can only be accessed in one office": "Cloud computing usually improves remote access, not restricts it.",
-          "It prevents all delays": "It can improve coordination, but it cannot guarantee that all delays disappear.",
-          "It replaces drawings completely": "Drawings are still used; cloud systems mainly improve how information is stored and shared."
-        }
+        id: "3(c)",
+        marks: 3,
+        type: "essay",
+        tag: "Question 3(c)",
+        question: "Explain one benefit of using cloud computing to share information between the main contractor and specialist subcontractors.",
+        modelAnswer:
+`Good points could include:
+- access files from many locations
+- real-time collaboration
+- improved backup/security
+ 
+Best answers explain how this improves project progress or access to current information.`,
+        explanation:
+`The mark scheme rewards benefit + explanation + extension.`
       },
       {
-        question: "End bearing piles are useful because they:",
-        options: [
-          "Transfer load to stronger strata",
-          "Only work in timber buildings",
-          "Are decorative features",
-          "Eliminate the need for design"
-        ],
-        answer: "Transfer load to stronger strata",
-        correctExplanation: "End bearing piles carry building loads down to stronger soil or rock below weaker surface layers.",
-        wrongExplanations: {
-          "Only work in timber buildings": "Piles are used in many types of construction, not just timber buildings.",
-          "Are decorative features": "Piles are structural foundation elements, not decoration.",
-          "Eliminate the need for design": "Pile foundations still require detailed engineering design."
-        }
+        id: "3(d)",
+        marks: 2,
+        type: "essay",
+        tag: "Question 3(d)",
+        question: "Explain one reason why end bearing piles would be used for the bridge abutments.",
+        modelAnswer:
+`Good points could include:
+- weak upper soil, so load must be transferred to stronger strata
+- varying groundwater levels, so not relying on skin friction
+- low settlement
+- safe transfer of bridge loads to the ground`,
+        explanation:
+`You need one reason and why that reason matters.`
+      },
+ 
+      {
+        id: "4",
+        marks: 9,
+        type: "essay",
+        tag: "Question 4",
+        context: "Three new 100-bedroom hotels at motorway service stations are proposed. Bedrooms are standardised. Each site has limited storage space. 3D volumetric construction has been proposed.",
+        question: "Evaluate the use of 3D volumetric construction for the new hotels.",
+        modelAnswer:
+`Advantages:
+- short lead times and faster construction
+- less on-site storage needed
+- economies of scale with many repeated rooms
+- better factory quality control
+- less weather disruption
+- less on-site labour and waste
+ 
+Disadvantages:
+- transport and delivery logistics are difficult
+- modules are large
+- design changes are costly
+- reception/office areas are less suitable for repeated modules
+ 
+A strong answer weighs both sides and reaches a justified judgement.`,
+        explanation:
+`This is an evaluation. You need pros, cons, and then a conclusion.`
+      },
+ 
+      {
+        id: "5(a)",
+        marks: 4,
+        type: "essay",
+        tag: "Question 5(a)",
+        context: "A contractor is constructing four student accommodation blocks and needs safe systems of work.",
+        question: "Explain two other ways to develop safe systems of work apart from carrying out a risk assessment.",
+        modelAnswer:
+`Good points could include:
+- method statements
+- company procedures / SOPs / safety policies
+- permits to work
+- training / toolbox talks / inductions
+- supervision / monitoring
+ 
+Best answers explain how each one helps work be done safely.`,
+        explanation:
+`You need two ways, both explained.`
       },
       {
-        question: "A benefit of bills of quantities for the client is:",
-        options: [
-          "They guarantee zero cost overruns",
-          "They help compare contractors' bids fairly",
-          "They replace contracts",
-          "They remove all need for planning"
-        ],
-        answer: "They help compare contractors' bids fairly",
-        correctExplanation: "Bills of quantities give a structured breakdown of work items so clients can compare pricing more consistently.",
-        wrongExplanations: {
-          "They guarantee zero cost overruns": "They improve cost planning, but they cannot guarantee that costs will never increase.",
-          "They replace contracts": "A bill of quantities is not a replacement for the contract documents.",
-          "They remove all need for planning": "Planning is still essential even when a bill of quantities is provided."
-        }
+        id: "5(b)",
+        marks: 3,
+        type: "essay",
+        tag: "Question 5(b)",
+        question: "Explain one benefit to the client of producing bills of quantities.",
+        modelAnswer:
+`Good points could include:
+- fairer comparison of contractor prices
+- better cost control
+- clearer pricing of work items
+- helps budget planning and tendering`,
+        explanation:
+`You need one client benefit plus why it helps the client.`
+      },
+      {
+        id: "5(c)",
+        marks: 2,
+        type: "essay",
+        tag: "Question 5(c)",
+        question: "Explain one other benefit of using expanded polystyrene insulation in the cavity walls.",
+        modelAnswer:
+`Good points could include:
+- lightweight and easy to install
+- moisture resistant
+- durable
+- can help reduce condensation risk
+- may improve acoustic performance only if context supports it
+ 
+Make sure you give a benefit other than thermal performance.`,
+        explanation:
+`The question already gives thermal performance, so choose a different benefit.`
+      },
+      {
+        id: "5(d)",
+        marks: 6,
+        type: "drawing",
+        tag: "Question 5(d)",
+        question: "Produce a labelled drawing of an internal timber stud wall showing the wall components, the door frame and finishes.",
+        modelAnswer:
+`Your drawing should include labels such as:
+- head plate
+- sole plate
+- end stud
+- nogging
+- door head
+- door casing / frame
+- plasterboard / lining / finishes
+ 
+Try to keep it in proportion and clear.`,
+        explanation:
+`This is a drawing question, so the best way to revise it is to sketch it on paper and then self-check against the required labels.`
+      },
+      {
+        id: "5(e)",
+        marks: 4,
+        type: "essay",
+        tag: "Question 5(e)",
+        question: "Explain two benefits of using Land Registry data for the university before buying the land.",
+        modelAnswer:
+`Good points could include:
+- confirms ownership
+- shows whether land is freehold or leasehold
+- helps estimate land value using comparable prices
+- may reveal past use, rights of way, covenants, easements, charges or boundaries`,
+        explanation:
+`This needs two separate benefits, both linked to why they help the university make a safer purchase decision.`
+      },
+ 
+      {
+        id: "6(a)",
+        marks: 4,
+        type: "essay",
+        tag: "Question 6(a)",
+        context: "A former library building from the 1890s is being refurbished into office and retail units.",
+        question: "Explain two advantages of creating a BIM model of the existing building.",
+        modelAnswer:
+`Good points could include:
+- design can complement the existing structure
+- helps identify clashes
+- existing services capacity can be checked
+- model can be shared with contractors for planning`,
+        explanation:
+`Because it is an existing building, answers should relate to refurbishment, not new-build-only advantages.`
+      },
+      {
+        id: "6(b)",
+        marks: 4,
+        type: "essay",
+        tag: "Question 6(b)",
+        question: "Explain two benefits of using electrochromic glass for glazing the office windows.",
+        modelAnswer:
+`Good points could include:
+- privacy can be controlled
+- glare can be reduced
+- still allows natural light
+- can reduce solar gain and cooling demand
+- can remove need for blinds/curtains`,
+        explanation:
+`You need two benefits with explanation of how they help an office environment.`
+      },
+      {
+        id: "6(c)",
+        marks: 6,
+        type: "number",
+        tag: "Question 6(c)",
+        context: "The site compound area is approximately 1450 m² and the fence panels are 3 m long. The minimum number of panels is required.",
+        question: "What is the minimum number of 3 m fence panels needed?",
+        correctNumber: 36,
+        tolerance: 0,
+        modelAnswer:
+`From the mark scheme:
+x ≈ 54 m
+y ≈ 26.9 m
+Fence length = x + 2y ≈ 54 + 53.8 = 107.8 m
+Panels are 3 m each
+107.8 / 3 ≈ 35.9
+Minimum whole number needed = 36 panels`,
+        explanation:
+`You must round up because you cannot buy part of a fence panel.`
+      },
+      {
+        id: "6(d)",
+        marks: 6,
+        type: "essay",
+        tag: "Question 6(d)",
+        question: "Discuss ways that the transmission of noise can be reduced in the offices of the refurbished building.",
+        modelAnswer:
+`Good points could include:
+- use acoustic insulation in partitions
+- double layers of plasterboard
+- resilient bars / staggered studs
+- seal gaps around services and frames
+- improve door seals / heavier doors
+- acoustic ceilings / floor treatments
+- double or acoustic glazing where needed
+ 
+A strong answer discusses several methods and their effect on privacy.`,
+        explanation:
+`This is a discuss question, so include multiple methods and compare how effective they are.`
+      },
+ 
+      {
+        id: "7",
+        marks: 9,
+        type: "essay",
+        tag: "Question 7",
+        context: "A single-storey café has a pitched slate roof, brick cavity walls, large single-glazed windows and timber frames. There are external doors and kitchen extraction units.",
+        question: "Evaluate approaches that could be taken to reduce heat losses from the café building.",
+        modelAnswer:
+`Good points could include:
+- improve roof insulation
+- improve wall insulation / cavity insulation
+- replace single glazing with double/triple glazing
+- improve window and door seals
+- replace leaky frames
+- reduce infiltration through gaps
+- use mechanical heat recovery
+- reduce uncontrolled heat loss from extraction arrangements where appropriate
+ 
+A top answer weighs which measures would have the biggest effect for this specific café.`,
+        explanation:
+`This is an evaluation, so do not just list measures. Judge which ones are best and why.`
+      },
+ 
+      {
+        id: "8",
+        marks: 12,
+        type: "essay",
+        tag: "Question 8",
+        context: "An affordable housing development of 180 houses is proposed. The first families should move in after 18 weeks. The options are traditional brick and block, or precast concrete sections and cladding panels.",
+        question: "Evaluate the two forms of construction and justify your recommendation for the housing development.",
+        modelAnswer:
+`Brick and block advantages:
+- familiar method
+- skilled labour likely available in urban area
+- weatherproof external finish
+- good thermal/fire performance
+- materials widely available
+ 
+Brick and block disadvantages:
+- labour intensive
+- slower for large numbers of houses
+- weather delays
+- more on-site waste
+ 
+Precast concrete advantages:
+- much faster erection
+- factory quality control
+- reduced waste
+- less weather disruption
+- suits repeated units and tight programme
+ 
+Precast concrete disadvantages:
+- transport and crane logistics
+- less flexibility for late changes
+- possible public perception / appearance concerns
+- requires careful planning and coordination
+ 
+A strong answer compares both against the 18-week target and then justifies the best option.`,
+        explanation:
+`This is the biggest evaluation. Compare both methods directly, then make a recommendation that matches the project brief.`
       }
     ];
-
+ 
     let currentQuestion = 0;
     let score = 0;
     let answered = false;
-
+ 
+    const progressEl = document.getElementById("progress");
+    const marksEl = document.getElementById("marks");
+    const qTagEl = document.getElementById("qTag");
+    const contextEl = document.getElementById("context");
     const questionEl = document.getElementById("question");
-    const optionsEl = document.getElementById("options");
+    const answerAreaEl = document.getElementById("answerArea");
+    const feedbackEl = document.getElementById("feedback");
+    const checkBtn = document.getElementById("checkBtn");
     const nextBtn = document.getElementById("nextBtn");
     const resultEl = document.getElementById("result");
-    const progressEl = document.getElementById("progress");
-    const questionBox = document.getElementById("questionBox");
-    const feedbackEl = document.getElementById("feedback");
-
+    const quizBox = document.getElementById("quizBox");
+ 
     function loadQuestion() {
       answered = false;
+      feedbackEl.style.display = "none";
+      feedbackEl.className = "feedback";
       nextBtn.classList.add("hidden");
-      feedbackEl.classList.add("hidden");
-      feedbackEl.classList.remove("correct-text", "wrong-text");
-
-      const current = quizData[currentQuestion];
-      questionEl.textContent = current.question;
+ 
+      const q = quizData[currentQuestion];
       progressEl.textContent = `Question ${currentQuestion + 1} of ${quizData.length}`;
-      optionsEl.innerHTML = "";
-
-      current.options.forEach(option => {
-        const btn = document.createElement("div");
-        btn.classList.add("option");
-        btn.textContent = option;
-        btn.addEventListener("click", () => selectAnswer(btn, option));
-        optionsEl.appendChild(btn);
-      });
-    }
-
-    function selectAnswer(selectedBtn, selectedOption) {
-      if (answered) return;
-      answered = true;
-
-      const current = quizData[currentQuestion];
-      const correctAnswer = current.answer;
-      const allOptions = document.querySelectorAll(".option");
-
-      allOptions.forEach(option => {
-        option.classList.add("disabled");
-        if (option.textContent === correctAnswer) {
-          option.classList.add("correct");
-        }
-      });
-
-      if (selectedOption === correctAnswer) {
-        score++;
-        feedbackEl.classList.remove("hidden");
-        feedbackEl.classList.add("correct-text");
-        feedbackEl.innerHTML = `
-          <strong>Correct!</strong>
-          ${current.correctExplanation}
+      marksEl.textContent = `${q.marks} mark${q.marks > 1 ? "s" : ""}`;
+      qTagEl.textContent = q.tag;
+ 
+      if (q.context) {
+        contextEl.classList.remove("hidden");
+        contextEl.textContent = q.context;
+      } else {
+        contextEl.classList.add("hidden");
+        contextEl.textContent = "";
+      }
+ 
+      questionEl.textContent = q.question;
+      answerAreaEl.innerHTML = "";
+ 
+      if (q.type === "number") {
+        answerAreaEl.innerHTML = `<input id="userInput" type="number" step="any" placeholder="Type your answer">`;
+      } else if (q.type === "drawing") {
+        answerAreaEl.innerHTML = `
+<textarea id="userInput" placeholder="Describe what you would label in your drawing, or draw it on paper and then self-check here."></textarea>
+<div class="small">Best done on paper with a ruler, then checked against the model points.</div>
         `;
       } else {
-        selectedBtn.classList.add("wrong");
-        feedbackEl.classList.remove("hidden");
-        feedbackEl.classList.add("wrong-text");
-        feedbackEl.innerHTML = `
-          <strong>Incorrect.</strong>
-          <b>Your answer:</b> ${selectedOption}<br>
-          <b>Why that is wrong:</b> ${current.wrongExplanations[selectedOption]}<br><br>
-          <b>Correct answer:</b> ${correctAnswer}<br>
-          <b>Explanation:</b> ${current.correctExplanation}
-        `;
+        answerAreaEl.innerHTML = `<textarea id="userInput" placeholder="Type your answer here..."></textarea>`;
       }
-
+    }
+ 
+    function normalise(text) {
+      return text.toLowerCase().replace(/[^a-z0-9\s]/g, " ");
+    }
+ 
+    function checkTextAnswer(q, answer) {
+      const cleaned = normalise(answer);
+      let matches = 0;
+ 
+      if (!q.acceptableKeywords) {
+        return {
+          isCorrect: answer.trim().length > 20,
+          feedbackType: "info",
+          message:
+`Self-check question.
+ 
+Your answer cannot be fully auto-marked because this is an extended-response exam question.
+ 
+Model answer points:
+${q.modelAnswer}
+ 
+Why this matters:
+${q.explanation}`
+        };
+      }
+ 
+      for (const group of q.acceptableKeywords) {
+        const ok = group.every(word => cleaned.includes(word));
+        if (ok) matches++;
+      }
+ 
+      return {
+        isCorrect: matches >= 2 || (q.marks === 2 && matches >= 1),
+        feedbackType: matches >= 2 || (q.marks === 2 && matches >= 1) ? "correct" : "wrong",
+        message:
+`${matches >= 2 || (q.marks === 2 && matches >= 1) ? "Good answer." : "Not quite."}
+ 
+Model answer points:
+${q.modelAnswer}
+ 
+Explanation:
+${q.explanation}`
+      };
+    }
+ 
+    function checkNumberAnswer(q, value) {
+      if (value === "" || isNaN(Number(value))) {
+        return {
+          isCorrect: false,
+          feedbackType: "wrong",
+          message: `Please enter a number.\n\nModel answer:\n${q.modelAnswer}`
+        };
+      }
+ 
+      const num = Number(value);
+      const isCorrect = Math.abs(num - q.correctNumber) <= q.tolerance;
+ 
+      return {
+        isCorrect,
+        feedbackType: isCorrect ? "correct" : "wrong",
+        message:
+`${isCorrect ? "Correct." : "Incorrect."}
+ 
+Model answer:
+${q.modelAnswer}
+ 
+Explanation:
+${q.explanation}`
+      };
+    }
+ 
+    function checkAnswer() {
+      if (answered) return;
+      const q = quizData[currentQuestion];
+      const userInput = document.getElementById("userInput").value;
+ 
+      let result;
+ 
+      if (q.type === "number") {
+        result = checkNumberAnswer(q, userInput);
+      } else {
+        result = checkTextAnswer(q, userInput);
+      }
+ 
+      answered = true;
+      if (result.isCorrect) score++;
+ 
+      feedbackEl.style.display = "block";
+      feedbackEl.classList.add(result.feedbackType);
+      feedbackEl.textContent = result.message;
       nextBtn.classList.remove("hidden");
     }
-
+ 
+    function showResult() {
+      quizBox.classList.add("hidden");
+      resultEl.classList.remove("hidden");
+ 
+      resultEl.innerHTML = `
+<h2>Finished</h2>
+<p>You completed all ${quizData.length} tasks from the paper.</p>
+<p>Your auto-check score was <strong>${score}</strong> out of <strong>${quizData.length}</strong>.</p>
+<p class="small">That score is only a rough practice score because long-answer evaluation questions and the drawing task are self-check items, not strict exam marking.</p>
+<div class="btn-row">
+<button onclick="location.reload()">Restart</button>
+</div>
+      `;
+    }
+ 
+    checkBtn.addEventListener("click", () => {
+      checkAnswer();
+    });
+ 
     nextBtn.addEventListener("click", () => {
       currentQuestion++;
       if (currentQuestion < quizData.length) {
@@ -382,32 +850,8 @@
         showResult();
       }
     });
-
-    function showResult() {
-      questionBox.classList.add("hidden");
-      progressEl.classList.add("hidden");
-      resultEl.classList.remove("hidden");
-
-      let message = "";
-      if (score === quizData.length) {
-        message = "Excellent work!";
-      } else if (score >= 7) {
-        message = "Great job!";
-      } else if (score >= 4) {
-        message = "Good effort!";
-      } else {
-        message = "Keep revising and try again!";
-      }
-
-      resultEl.innerHTML = `
-        You scored <strong>${score}</strong> out of <strong>${quizData.length}</strong>.<br><br>
-        ${message}
-        <br><br>
-        <button onclick="location.reload()">Restart Quiz</button>
-      `;
-    }
-
+ 
     loadQuestion();
-  </script>
+</script>
 </body>
 </html>
