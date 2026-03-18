@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Construction Quiz</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f7fb;
+      margin: 0;
+      padding: 0;
+    }
+
+    .container {
+      max-width: 800px;
+      margin: 40px auto;
+      background: white;
+      padding: 30px;
+      border-radius: 14px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.08);
+    }
+
+    h1 {
+      text-align: center;
+      color: #1f3b73;
+    }
+
+    .question-box {
+      margin-top: 25px;
+    }
+
+    .question {
+      font-size: 1.2rem;
+      margin-bottom: 15px;
+      font-weight: bold;
+    }
+
+    .option {
+      display: block;
+      background: #eef3ff;
+      border: 2px solid transparent;
+      padding: 12px;
+      margin: 10px 0;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .option:hover {
+      background: #dfeaff;
+    }
+
+    .option.correct {
+      background: #d4edda;
+      border-color: #28a745;
+    }
+
+    .option.wrong {
+      background: #f8d7da;
+      border-color: #dc3545;
+    }
+
+    .option.disabled {
+      cursor: not-allowed;
+      opacity: 0.95;
+    }
+
+    button {
+      margin-top: 20px;
+      padding: 12px 20px;
+      border: none;
+      background: #1f3b73;
+      color: white;
+      font-size: 1rem;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background: #16305d;
+    }
+
+    .result {
+      margin-top: 25px;
+      font-size: 1.2rem;
+      font-weight: bold;
+      text-align: center;
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    .progress {
+      margin-top: 10px;
+      color: #666;
+      font-size: 0.95rem;
+      text-align: center;
+    }
+
+    .feedback {
+      margin-top: 20px;
+      padding: 16px;
+      border-radius: 10px;
+      line-height: 1.5;
+      background: #f8f9fc;
+      border-left: 5px solid #1f3b73;
+    }
+
+    .feedback.correct-text {
+      border-left-color: #28a745;
+      background: #f1fbf4;
+    }
+
+    .feedback.wrong-text {
+      border-left-color: #dc3545;
+      background: #fff4f4;
+    }
+
+    .feedback strong {
+      display: block;
+      margin-bottom: 8px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Construction Quiz</h1>
+    <div class="progress" id="progress"></div>
+
+    <div class="question-box" id="questionBox">
+      <div class="question" id="question"></div>
+      <div id="options"></div>
+      <div id="feedback" class="feedback hidden"></div>
+      <button id="nextBtn" class="hidden">Next Question</button>
+    </div>
+
+    <div class="result hidden" id="result"></div>
+  </div>
+
+  <script>
+    const quizData = [
+      {
+        question: "Which of these is important to include in a risk assessment?",
+        options: [
+          "Favourite tool brand",
+          "Person(s) at risk",
+          "Weather forecast for next year",
+          "Company logo colour"
+        ],
+        answer: "Person(s) at risk",
+        correctExplanation: "A risk assessment must identify who could be harmed and how, so that safety measures can be put in place.",
+        wrongExplanations: {
+          "Favourite tool brand": "Tool brand preference is not a safety control and does not help identify hazards or people at risk.",
+          "Weather forecast for next year": "A long-term forecast is not a key part of a standard site risk assessment for immediate hazards.",
+          "Company logo colour": "Branding has nothing to do with hazard identification or managing risk."
+        }
+      },
+      {
+        question: "A transformer with 230V input and 12V output is mainly used to:",
+        options: [
+          "Increase voltage",
+          "Store electricity",
+          "Step down voltage",
+          "Measure resistance"
+        ],
+        answer: "Step down voltage",
+        correctExplanation: "The voltage is reduced from 230V to 12V, so the transformer is stepping the voltage down.",
+        wrongExplanations: {
+          "Increase voltage": "This is wrong because the output is lower than the input, not higher.",
+          "Store electricity": "Transformers transfer electrical energy between circuits, but they do not store it.",
+          "Measure resistance": "Resistance is measured using test equipment such as a multimeter, not a transformer."
+        }
+      },
+      {
+        question: "Why is reinforced concrete suitable for a raft foundation?",
+        options: [
+          "It is always lightweight",
+          "It has good compressive strength",
+          "It can float on water",
+          "It needs no curing time"
+        ],
+        answer: "It has good compressive strength",
+        correctExplanation: "Concrete is strong in compression, which makes it useful for spreading building loads across the ground in raft foundations.",
+        wrongExplanations: {
+          "It is always lightweight": "Concrete is actually heavy, so this is not a valid reason.",
+          "It can float on water": "Concrete foundations are not chosen because they float.",
+          "It needs no curing time": "Concrete does need curing time to reach its intended strength."
+        }
+      },
+      {
+        question: "One disadvantage of solar photovoltaic cells is that:",
+        options: [
+          "They only work when there is daylight",
+          "They create unlimited energy",
+          "They remove insulation",
+          "They produce AC directly without equipment"
+        ],
+        answer: "They only work when there is daylight",
+        correctExplanation: "Solar PV cells rely on sunlight, so their output drops at night and in low-light conditions.",
+        wrongExplanations: {
+          "They create unlimited energy": "Solar PV does not create unlimited energy; output depends on sunlight and system size.",
+          "They remove insulation": "PV cells do not remove insulation from a building.",
+          "They produce AC directly without equipment": "PV panels produce DC electricity, which usually needs an inverter to convert it to AC."
+        }
+      },
+      {
+        question: "Which item is suitable for work at height when installing roof photovoltaics?",
+        options: [
+          "Safety goggles only",
+          "High-visibility vest only",
+          "Mobile elevated work platform (MEWP)",
+          "Dust sheet"
+        ],
+        answer: "Mobile elevated work platform (MEWP)",
+        correctExplanation: "A MEWP provides safe access for working at height and is commonly used for installation tasks above ground level.",
+        wrongExplanations: {
+          "Safety goggles only": "Goggles protect the eyes, but they do not provide access or fall protection for height work.",
+          "High-visibility vest only": "A high-vis vest improves visibility but does not make height work safe on its own.",
+          "Dust sheet": "A dust sheet is for covering surfaces, not for safe access equipment."
+        }
+      },
+      {
+        question: "A common way to investigate ground conditions for a bridge site is:",
+        options: [
+          "Guessing from the road",
+          "Painting a test wall",
+          "Boreholes or trial pits",
+          "Checking only the weather"
+        ],
+        answer: "Boreholes or trial pits",
+        correctExplanation: "Boreholes and trial pits are standard site investigation methods used to assess soil and ground conditions.",
+        wrongExplanations: {
+          "Guessing from the road": "Ground conditions must be tested properly, not guessed.",
+          "Painting a test wall": "This does not provide any information about the soil or subsurface conditions.",
+          "Checking only the weather": "Weather can affect work, but it does not replace a ground investigation."
+        }
+      },
+      {
+        question: "One benefit of CAD modelling software is that it:",
+        options: [
+          "Makes all bridges identical",
+          "Allows efficient design changes",
+          "Removes the need for engineers",
+          "Stops all construction risks"
+        ],
+        answer: "Allows efficient design changes",
+        correctExplanation: "CAD software makes it quicker and easier to edit, test and refine designs.",
+        wrongExplanations: {
+          "Makes all bridges identical": "CAD can be used for many different designs, not identical ones.",
+          "Removes the need for engineers": "Engineers are still needed to design, analyse and approve projects.",
+          "Stops all construction risks": "CAD can reduce errors, but it cannot remove every construction risk."
+        }
+      },
+      {
+        question: "A key benefit of cloud computing in construction projects is:",
+        options: [
+          "Files can only be accessed in one office",
+          "It prevents all delays",
+          "Real-time information sharing",
+          "It replaces drawings completely"
+        ],
+        answer: "Real-time information sharing",
+        correctExplanation: "Cloud systems let teams access and update information quickly from different locations.",
+        wrongExplanations: {
+          "Files can only be accessed in one office": "Cloud computing usually improves remote access, not restricts it.",
+          "It prevents all delays": "It can improve coordination, but it cannot guarantee that all delays disappear.",
+          "It replaces drawings completely": "Drawings are still used; cloud systems mainly improve how information is stored and shared."
+        }
+      },
+      {
+        question: "End bearing piles are useful because they:",
+        options: [
+          "Transfer load to stronger strata",
+          "Only work in timber buildings",
+          "Are decorative features",
+          "Eliminate the need for design"
+        ],
+        answer: "Transfer load to stronger strata",
+        correctExplanation: "End bearing piles carry building loads down to stronger soil or rock below weaker surface layers.",
+        wrongExplanations: {
+          "Only work in timber buildings": "Piles are used in many types of construction, not just timber buildings.",
+          "Are decorative features": "Piles are structural foundation elements, not decoration.",
+          "Eliminate the need for design": "Pile foundations still require detailed engineering design."
+        }
+      },
+      {
+        question: "A benefit of bills of quantities for the client is:",
+        options: [
+          "They guarantee zero cost overruns",
+          "They help compare contractors' bids fairly",
+          "They replace contracts",
+          "They remove all need for planning"
+        ],
+        answer: "They help compare contractors' bids fairly",
+        correctExplanation: "Bills of quantities give a structured breakdown of work items so clients can compare pricing more consistently.",
+        wrongExplanations: {
+          "They guarantee zero cost overruns": "They improve cost planning, but they cannot guarantee that costs will never increase.",
+          "They replace contracts": "A bill of quantities is not a replacement for the contract documents.",
+          "They remove all need for planning": "Planning is still essential even when a bill of quantities is provided."
+        }
+      }
+    ];
+
+    let currentQuestion = 0;
+    let score = 0;
+    let answered = false;
+
+    const questionEl = document.getElementById("question");
+    const optionsEl = document.getElementById("options");
+    const nextBtn = document.getElementById("nextBtn");
+    const resultEl = document.getElementById("result");
+    const progressEl = document.getElementById("progress");
+    const questionBox = document.getElementById("questionBox");
+    const feedbackEl = document.getElementById("feedback");
+
+    function loadQuestion() {
+      answered = false;
+      nextBtn.classList.add("hidden");
+      feedbackEl.classList.add("hidden");
+      feedbackEl.classList.remove("correct-text", "wrong-text");
+
+      const current = quizData[currentQuestion];
+      questionEl.textContent = current.question;
+      progressEl.textContent = `Question ${currentQuestion + 1} of ${quizData.length}`;
+      optionsEl.innerHTML = "";
+
+      current.options.forEach(option => {
+        const btn = document.createElement("div");
+        btn.classList.add("option");
+        btn.textContent = option;
+        btn.addEventListener("click", () => selectAnswer(btn, option));
+        optionsEl.appendChild(btn);
+      });
+    }
+
+    function selectAnswer(selectedBtn, selectedOption) {
+      if (answered) return;
+      answered = true;
+
+      const current = quizData[currentQuestion];
+      const correctAnswer = current.answer;
+      const allOptions = document.querySelectorAll(".option");
+
+      allOptions.forEach(option => {
+        option.classList.add("disabled");
+        if (option.textContent === correctAnswer) {
+          option.classList.add("correct");
+        }
+      });
+
+      if (selectedOption === correctAnswer) {
+        score++;
+        feedbackEl.classList.remove("hidden");
+        feedbackEl.classList.add("correct-text");
+        feedbackEl.innerHTML = `
+          <strong>Correct!</strong>
+          ${current.correctExplanation}
+        `;
+      } else {
+        selectedBtn.classList.add("wrong");
+        feedbackEl.classList.remove("hidden");
+        feedbackEl.classList.add("wrong-text");
+        feedbackEl.innerHTML = `
+          <strong>Incorrect.</strong>
+          <b>Your answer:</b> ${selectedOption}<br>
+          <b>Why that is wrong:</b> ${current.wrongExplanations[selectedOption]}<br><br>
+          <b>Correct answer:</b> ${correctAnswer}<br>
+          <b>Explanation:</b> ${current.correctExplanation}
+        `;
+      }
+
+      nextBtn.classList.remove("hidden");
+    }
+
+    nextBtn.addEventListener("click", () => {
+      currentQuestion++;
+      if (currentQuestion < quizData.length) {
+        loadQuestion();
+      } else {
+        showResult();
+      }
+    });
+
+    function showResult() {
+      questionBox.classList.add("hidden");
+      progressEl.classList.add("hidden");
+      resultEl.classList.remove("hidden");
+
+      let message = "";
+      if (score === quizData.length) {
+        message = "Excellent work!";
+      } else if (score >= 7) {
+        message = "Great job!";
+      } else if (score >= 4) {
+        message = "Good effort!";
+      } else {
+        message = "Keep revising and try again!";
+      }
+
+      resultEl.innerHTML = `
+        You scored <strong>${score}</strong> out of <strong>${quizData.length}</strong>.<br><br>
+        ${message}
+        <br><br>
+        <button onclick="location.reload()">Restart Quiz</button>
+      `;
+    }
+
+    loadQuestion();
+  </script>
+</body>
+</html>
